@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Calculadora de Idade Gestacional</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Cor do tema (Android + iOS moderno) -->
+  <meta name="theme-color" content="#020617" />
+
+  <!-- PWA manifest -->
+  <link rel="manifest" href="manifest.webmanifest" />
+
+  <!-- PWA no iPhone -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="IG Rápida" />
+  <!-- Ícone para iOS (você vai criar esse arquivo depois) -->
+  <link rel="apple-touch-icon" href="icons/ios-icon-180.png" />
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-card: #020617;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.1);
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --danger: #f97373;
+      --border: #1f2933;
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at top, #1d283a, #020617 55%);
+      color: var(--text);
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      background: linear-gradient(145deg, #020617, #020617);
+      border-radius: 24px;
+      padding: 24px 22px 20px;
+      border: 1px solid #1f2937;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+    }
+
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      gap: 8px;
+    }
+
+    .title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      font-size: 0.65rem;
+      padding: 3px 7px;
+      border-radius: 999px;
+      border: 1px solid #1f2937;
+      color: var(--muted);
+    }
+
+    .subtitle {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    label {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    input[type="date"],
+    input[type="number"] {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 7px 9px;
+      font-size: 0.85rem;
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text);
+      outline: none;
+      transition: border 0.15s ease, box-shadow 0.15s ease,
+        background 0.15s ease;
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4);
+      background: rgba(15, 23, 42, 0.98);
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      margin-bottom: 12px;
+    }
+
+    .row .field {
+      flex: 1;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease, box-shadow 0.12s ease,
+        background 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: radial-gradient(circle at top left, #38bdf8, #0ea5e9);
+      color: #0b1120;
+      box-shadow: 0 10px 22px rgba(8, 47, 73, 0.9);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px) scale(0.99);
+      box-shadow: 0 4px 10px rgba(8, 47, 73, 0.8);
+    }
+
+    .btn-secondary {
+      background: rgba(15, 23, 42, 1);
+      color: var(--muted);
+      border: 1px solid #1f2937;
+      padding-inline: 11px;
+      font-size: 0.75rem;
+    }
+
+    .btn-secondary:active {
+      transform: translateY(1px);
+    }
+
+    .results-card {
+      margin-top: 14px;
+      padding: 12px 12px 10px;
+      border-radius: var(--radius);
+      background: radial-gradient(circle at top left, #0b1120, #020617);
+      border: 1px solid #1f2937;
+    }
+
+    .results-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .ga-main {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .ga-days {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+
+    .chip {
+      font-size: 0.7rem;
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #1f2937;
+      color: var(--muted);
+    }
+
+    .chip strong {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .warning {
+      margin-top: 8px;
+      font-size: 0.75rem;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: rgba(220, 38, 38, 0.12);
+      border: 1px solid rgba(248, 113, 113, 0.6);
+      color: var(--danger);
+    }
+
+    .footer-note {
+      margin-top: 8px;
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    @media (max-width: 480px) {
+      .app {
+        padding: 20px 16px 16px;
+        border-radius: 20px;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .btn {
+        width: 100%;
+        justify-content: center;
+      }
+      .app-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="app-header">
+      <div class="title">
+        🩺 IG Rápida
+        <span class="pill">Cálculo por data de referência</span>
+      </div>
+      <button class="btn btn-secondary" type="button" id="btnHoje">
+        Usar hoje
+      </button>
+    </div>
+    <div class="subtitle">
+      Informe a data do USG (ou outra referência) e a idade gestacional naquela
+      data. Depois escolha a data para a qual deseja calcular a IG.
+    </div>
+
+    <div class="field" style="margin-bottom: 10px">
+      <label for="dataRef">Data de referência (ex.: USG)</label>
+      <input type="date" id="dataRef" />
+    </div>
+
+    <div class="grid">
+      <div class="field">
+        <label for="semanasRef">IG na referência – semanas</label>
+        <input
+          type="number"
+          id="semanasRef"
+          min="0"
+          max="50"
+          placeholder="ex.: 11"
+        />
+      </div>
+      <div class="field">
+        <label for="diasRef">IG na referência – dias</label>
+        <input
+          type="number"
+          id="diasRef"
+          min="0"
+          max="6"
+          placeholder="0–6"
+        />
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label for="dataAlvo">Data de avaliação</label>
+        <input type="date" id="dataAlvo" />
+      </div>
+      <button class="btn btn-primary" type="button" id="btnCalcular">
+        Calcular IG
+      </button>
+    </div>
+
+    <div id="results" class="results-card" style="display: none">
+      <div class="results-title">Idade gestacional na data escolhida</div>
+      <div class="ga-main" id="gaMain">-- semanas -- dias</div>
+      <div class="ga-days" id="gaDiasTotais"></div>
+      <div class="chips">
+        <div class="chip" id="chipDum"></div>
+        <div class="chip" id="chipDpp"></div>
+      </div>
+      <div id="warning" class="warning" style="display: none"></div>
+    </div>
+
+    <div class="footer-note">
+      Uso clínico: sempre correlacionar com contexto e protocolos locais.
+    </div>
+  </div>
+
+  <script>
+    const dataRefInput = document.getElementById("dataRef");
+    const semanasRefInput = document.getElementById("semanasRef");
+    const diasRefInput = document.getElementById("diasRef");
+    const dataAlvoInput = document.getElementById("dataAlvo");
+    const btnHoje = document.getElementById("btnHoje");
+    const btnCalcular = document.getElementById("btnCalcular");
+
+    const resultsCard = document.getElementById("results");
+    const gaMainEl = document.getElementById("gaMain");
+    const gaDiasTotaisEl = document.getElementById("gaDiasTotais");
+    const chipDumEl = document.getElementById("chipDum");
+    const chipDppEl = document.getElementById("chipDpp");
+    const warningEl = document.getElementById("warning");
+
+    const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+    function formatDateBR(date) {
+      const d = String(date.getDate()).padStart(2, "0");
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const y = date.getFullYear();
+      return `${d}/${m}/${y}`;
+    }
+
+    function toLocalDateFromInput(value) {
+      if (!value) return null;
+      const parts = value.split("-");
+      if (parts.length !== 3) return null;
+      const year = parseInt(parts[0], 10);
+      const month = parseInt(parts[1], 10) - 1;
+      const day = parseInt(parts[2], 10);
+      return new Date(year, month, day);
+    }
+
+    function setTodayInAlvo() {
+      const today = new Date();
+      const y = today.getFullYear();
+      const m = String(today.getMonth() + 1).padStart(2, "0");
+      const d = String(today.getDate()).padStart(2, "0");
+      dataAlvoInput.value = `${y}-${m}-${d}`;
+    }
+
+    btnHoje.addEventListener("click", setTodayInAlvo);
+
+    btnCalcular.addEventListener("click", () => {
+      warningEl.style.display = "none";
+      warningEl.textContent = "";
+
+      const dataRef = toLocalDateFromInput(dataRefInput.value);
+      const dataAlvo = toLocalDateFromInput(dataAlvoInput.value);
+      const semanasRef = parseInt(semanasRefInput.value, 10);
+      const diasRef = parseInt(diasRefInput.value, 10);
+
+      if (!dataRef || !dataAlvo || isNaN(semanasRef) || isNaN(diasRef)) {
+        alert("Preencha data de referência, IG (semanas e dias) e data de avaliação.");
+        return;
+      }
+
+      if (diasRef < 0 || diasRef > 6) {
+        alert("Dias de IG devem estar entre 0 e 6.");
+        return;
+      }
+
+      const igRefDias = semanasRef * 7 + diasRef;
+
+      const diffMs = dataAlvo.getTime() - dataRef.getTime();
+      const diffDias = Math.round(diffMs / MS_PER_DAY);
+
+      const igAlvoDias = igRefDias + diffDias;
+
+      if (igAlvoDias < 0) {
+        warningEl.style.display = "block";
+        warningEl.textContent =
+          "A data de avaliação é anterior ao início da gestação estimada. Verifique os dados.";
+        resultsCard.style.display = "none";
+        return;
+      }
+
+      const semanas = Math.floor(igAlvoDias / 7);
+      const dias = igAlvoDias % 7;
+
+      gaMainEl.textContent = `${semanas} semanas + ${dias} dia${dias !== 1 ? "s" : ""}`;
+      gaDiasTotaisEl.textContent = `${igAlvoDias} dias de gestação (aprox.).`;
+
+      // Estimar DUM e DPP a partir da referência
+      const dumEstimada = new Date(dataRef.getTime() - igRefDias * MS_PER_DAY);
+      const dppEstimada = new Date(dumEstimada.getTime() + 280 * MS_PER_DAY);
+
+      chipDumEl.innerHTML = `<strong>DUM estimada:</strong> ${formatDateBR(
+        dumEstimada
+      )}`;
+      chipDppEl.innerHTML = `<strong>DPP (280 dias):</strong> ${formatDateBR(
+        dppEstimada
+      )}`;
+
+      if (semanas > 42) {
+        warningEl.style.display = "block";
+        warningEl.textContent =
+          "IG acima de 42 semanas. Confirmar datas, USG e conduta conforme protocolo local.";
+      }
+
+      resultsCard.style.display = "block";
+    });
+
+    // Inicializa data de avaliação com "hoje"
+    setTodayInAlvo();
+
+    // Registro do Service Worker (PWA / offline)
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker
+          .register("./sw.js")
+          .catch((err) => {
+            console.error("Falha ao registrar service worker:", err);
+          });
+      });
+    }
+  </script>
+</body>
+</html>
